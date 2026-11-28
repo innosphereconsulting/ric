@@ -14,7 +14,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Document Type",
-   "options": "Purchase Order\nSales Order",
+    "options": "Purchase Order\nSales Order\nWork Order",
    "reqd": 1
   },
   {

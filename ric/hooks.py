@@ -56,6 +56,7 @@ app_license = "mit"
 doctype_js = {
 	"Purchase Order": "public/js/purchase_order.js",
 	"Sales Order": "public/js/sales_order.js",
+	"Work Order": "public/js/work_order.js",
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_kanban_js = {"doctype" : "public/js/doctype_kanban.js"}
@@ -177,6 +178,9 @@ doc_events = {
 	},
 	"Sales Order": {
 		"autoname": "ric.overrides.sales_order.autoname",
+	},
+	"Work Order": {
+		"autoname": "ric.overrides.work_order.autoname",
 	},
 }
 
