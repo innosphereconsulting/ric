@@ -181,6 +181,7 @@ doc_events = {
 	},
 	"Work Order": {
 		"autoname": "ric.overrides.work_order.autoname",
+		"before_insert": "ric.overrides.work_order.before_insert",
 	},
 }
 
