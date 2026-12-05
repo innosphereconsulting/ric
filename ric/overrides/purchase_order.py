@@ -33,3 +33,12 @@ def autoname(doc, method=None):
 
 	doc.naming_series = series
 	doc.name = make_autoname(series, doc=doc)
+
+
+def before_insert(doc, method=None):
+	production_plan = next((row.production_plan for row in doc.get("items") if row.get("production_plan")), None)
+	if production_plan:
+		order_category = frappe.db.get_value("Production Plan", production_plan, "custom_order_category_for_po")
+
+		if order_category:
+			doc.custom_order_category = order_category

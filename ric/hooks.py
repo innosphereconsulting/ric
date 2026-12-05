@@ -57,6 +57,7 @@ doctype_js = {
 	"Purchase Order": "public/js/purchase_order.js",
 	"Sales Order": "public/js/sales_order.js",
 	"Work Order": "public/js/work_order.js",
+	"Production Plan": "public/js/production_plan.js",
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_kanban_js = {"doctype" : "public/js/doctype_kanban.js"}
@@ -175,6 +176,7 @@ doctype_js = {
 doc_events = {
 	"Purchase Order": {
 		"autoname": "ric.overrides.purchase_order.autoname",
+		"before_insert": "ric.overrides.purchase_order.before_insert",
 	},
 	"Sales Order": {
 		"autoname": "ric.overrides.sales_order.autoname",
@@ -182,6 +184,9 @@ doc_events = {
 	"Work Order": {
 		"autoname": "ric.overrides.work_order.autoname",
 		"before_insert": "ric.overrides.work_order.before_insert",
+	},
+	"Production Plan": {
+		"validate": "ric.overrides.production_plan.validate",
 	},
 }
 
