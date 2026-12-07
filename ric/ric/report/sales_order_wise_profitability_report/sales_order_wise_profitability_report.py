@@ -246,7 +246,8 @@ def calculate_and_modify_data(query_data):
 			temp_dict["stock_entry"] = stock_entry.get("name") if stock_entry else None
 			temp_dict["component_cost"] = stock_entry.get("total_outgoing_value") if stock_entry else 0
 			temp_dict["overhead_cost"] = oc_sum
-			temp_dict["total_cost"] = stock_entry.get("total_outgoing_value") + oc_sum
+			# temp_dict["total_cost"] = stock_entry.get("total_outgoing_value") if stock_entry else 0 + oc_sum
+			temp_dict["total_cost"] = ((stock_entry.get("total_outgoing_value") or 0) if stock_entry else 0) + oc_sum
 			temp_dict["profit"] = temp_dict.get("so_amount") - temp_dict.get("total_cost")
 			temp_dict["profit_per"] = temp_dict.get("profit") / temp_dict.get("so_amount")
 			temp_dict["component_per_of_value"] = temp_dict.get("component_cost") / temp_dict.get("so_amount")
