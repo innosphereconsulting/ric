@@ -243,8 +243,8 @@ def calculate_and_modify_data(query_data):
 			    	oc_sum = oc_sum + oc.get("amount")
 
 			temp_dict["work_order"] = work_order
-			temp_dict["stock_entry"] = stock_entry.get("name")
-			temp_dict["component_cost"] = stock_entry.get("total_outgoing_value")
+			temp_dict["stock_entry"] = stock_entry.get("name") if stock_entry else None
+			temp_dict["component_cost"] = stock_entry.get("total_outgoing_value") if stock_entry else 0
 			temp_dict["overhead_cost"] = oc_sum
 			temp_dict["total_cost"] = stock_entry.get("total_outgoing_value") + oc_sum
 			temp_dict["profit"] = temp_dict.get("so_amount") - temp_dict.get("total_cost")
