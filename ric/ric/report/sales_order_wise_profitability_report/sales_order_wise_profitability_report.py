@@ -190,6 +190,10 @@ def calculate_and_modify_data(query_data):
 	try:
 		final_list = []
 		for data in query_data:
+			# fix 1: the report is sales order wise; plan rows made without a sales order are skipped
+			if not data.get("sales_order"):
+				continue
+
 			temp_dict = data
 
 			work_order = frappe.db.get_value("Work Order",
@@ -214,17 +218,21 @@ def calculate_and_modify_data(query_data):
 			    order_by="creation desc",
 			)
 
-			stock_entry = frappe.db.get_value(
-			    "Stock Entry",
-			    {
-			        "work_order": work_order,
-			        "stock_entry_type": "Manufacture",
-			        "docstatus": 1,
-			    },
-			    ["name", "total_outgoing_value"],
-			    order_by="creation desc",
-			    as_dict=True,
-			)
+			# fix 3: without a work order the filter becomes "work_order IS NULL" and would pick
+			# any manufacture entry made without a work order, so skip the lookup
+			stock_entry = None
+			if work_order:
+				stock_entry = frappe.db.get_value(
+				    "Stock Entry",
+				    {
+				        "work_order": work_order,
+				        "stock_entry_type": "Manufacture",
+				        "docstatus": 1,
+				    },
+				    ["name", "total_outgoing_value"],
+				    order_by="creation desc",
+				    as_dict=True,
+				)
 
 
 			if stock_entry:
@@ -240,18 +248,37 @@ def calculate_and_modify_data(query_data):
 			    )
 			    oc_sum = 0
 			    for oc in stock_entry.get("additional_costs"):
-			    	oc_sum = oc_sum + oc.get("amount")
+			    	# fix 4: an empty amount counts as 0
+			    	oc_sum = oc_sum + (oc.get("amount") or 0)
 
 			temp_dict["work_order"] = work_order
-			temp_dict["stock_entry"] = stock_entry.get("name") if stock_entry else None
-			temp_dict["component_cost"] = stock_entry.get("total_outgoing_value") if stock_entry else 0
-			temp_dict["overhead_cost"] = oc_sum
-			# temp_dict["total_cost"] = stock_entry.get("total_outgoing_value") if stock_entry else 0 + oc_sum
-			temp_dict["total_cost"] = ((stock_entry.get("total_outgoing_value") or 0) if stock_entry else 0) + oc_sum
-			temp_dict["profit"] = temp_dict.get("so_amount") - temp_dict.get("total_cost")
-			temp_dict["profit_per"] = temp_dict.get("profit") / temp_dict.get("so_amount")
-			temp_dict["component_per_of_value"] = temp_dict.get("component_cost") / temp_dict.get("so_amount")
-			temp_dict["labouroh_misc_per_of_value"] = temp_dict.get("overhead_cost") / temp_dict.get("so_amount")
+			
+			if stock_entry:
+				temp_dict["stock_entry"] = stock_entry.get("name")
+				temp_dict["component_cost"] = stock_entry.get("total_outgoing_value") or 0
+				temp_dict["overhead_cost"] = oc_sum
+				temp_dict["total_cost"] = temp_dict["component_cost"] + oc_sum
+			else:
+				temp_dict["stock_entry"] = ""
+				temp_dict["component_cost"] = 0
+				temp_dict["overhead_cost"] = 0
+				temp_dict["total_cost"] = 0
+
+
+
+			# fix 1: a missing amount counts as 0
+			so_amount = temp_dict.get("so_amount") or 0
+			temp_dict["profit"] = so_amount - temp_dict.get("total_cost")
+
+			# fix 2: no division when the order value is 0
+			if so_amount > 0:
+				temp_dict["profit_per"] = temp_dict.get("profit") / so_amount
+				temp_dict["component_per_of_value"] = temp_dict.get("component_cost") / so_amount
+				temp_dict["labouroh_misc_per_of_value"] = temp_dict.get("overhead_cost") / so_amount
+			else:
+				temp_dict["profit_per"] = 0
+				temp_dict["component_per_of_value"] = 0
+				temp_dict["labouroh_misc_per_of_value"] = 0
 			final_list.append(temp_dict)
 		return final_list
 	except Exception as e:
