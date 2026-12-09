@@ -272,9 +272,9 @@ def calculate_and_modify_data(query_data):
 
 			# fix 2: no division when the order value is 0
 			if so_amount > 0:
-				temp_dict["profit_per"] = temp_dict.get("profit") / so_amount
-				temp_dict["component_per_of_value"] = temp_dict.get("component_cost") / so_amount
-				temp_dict["labouroh_misc_per_of_value"] = temp_dict.get("overhead_cost") / so_amount
+				temp_dict["profit_per"] = (temp_dict.get("profit") / so_amount)*100
+				temp_dict["component_per_of_value"] = (temp_dict.get("component_cost") / so_amount)*100
+				temp_dict["labouroh_misc_per_of_value"] = (temp_dict.get("overhead_cost") / so_amount)*100
 			else:
 				temp_dict["profit_per"] = 0
 				temp_dict["component_per_of_value"] = 0
