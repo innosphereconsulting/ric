@@ -169,17 +169,17 @@ def get_columns() -> list[dict]:
 		{
 			"label": _("Profit %"),
 			"fieldname": "profit_per",
-			"fieldtype": "Float"
+			"fieldtype": "Percent"
 		},
 		{
 			"label": _("Component % of Value"),
 			"fieldname": "component_per_of_value",
-			"fieldtype": "Float"
+			"fieldtype": "Percent"
 		},
 		{
 			"label": _("Labour+OH+Misc % of Value"),
 			"fieldname": "labouroh_misc_per_of_value",
-			"fieldtype": "Float"
+			"fieldtype": "Percent"
 		}
 	]
 
